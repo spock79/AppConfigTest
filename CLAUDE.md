@@ -11,7 +11,7 @@ from AWS AppConfig, both at boot and as a live push, and recommend `pinned` or
 `latest` mode in an ADR. It is not production infrastructure.
 
 ## Status
-No code yet.
+Code for plan tasks 1-7 is written and tested locally; nothing is deployed. See README.md.
 
 ## How it fits together
 - `terraform apply` stands in for the Git pipeline. `config/base.json` and
