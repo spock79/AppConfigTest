@@ -79,6 +79,10 @@ resource "aws_launch_template" "app" {
   }
 
   lifecycle {
+    # A newly published AMI must not replace instances in the middle of a test.
+    # To move to a newer AMI, destroy and deploy again.
+    ignore_changes = [image_id]
+
     precondition {
       condition     = local.versions[each.value.color] <= length(local.release_files)
       error_message = "blue_version and green_version cannot exceed the number of release files."

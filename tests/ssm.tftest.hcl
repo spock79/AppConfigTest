@@ -18,4 +18,8 @@ run "apply_document" {
     condition     = jsondecode(aws_ssm_document.apply.content).parameters.version.allowedPattern == "^[0-9]*$"
     error_message = "version must be digits only"
   }
+  assert {
+    condition     = jsondecode(aws_ssm_document.apply.content).mainSteps[1].inputs.runCommand[0] == "$ErrorActionPreference = 'Stop'"
+    error_message = "a failed Windows step must not report success"
+  }
 }

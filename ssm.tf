@@ -34,6 +34,7 @@ resource "aws_ssm_document" "apply" {
         precondition = { StringEquals = ["platformType", "Windows"] }
         inputs = {
           runCommand = [
+            "$ErrorActionPreference = 'Stop'",
             "& 'C:\\ProgramData\\AppConfig\\Fetch-Config.ps1' -Version '{{ version }}'",
             "if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }",
             "Restart-Service app",

@@ -39,6 +39,12 @@ resource "aws_appconfig_hosted_configuration_version" "release" {
       condition     = can(keys(jsondecode(file("${local.releases_path}/${each.key}"))))
       error_message = "A release file must contain a JSON object."
     }
+    # AppConfig numbers versions in creation order, and the version tags assume
+    # 001.json is version 1. See "Redeploying" in README.md.
+    postcondition {
+      condition     = self.version_number == tonumber(trimsuffix(each.key, ".json"))
+      error_message = "${each.key} did not get the matching version number. Destroy, then deploy adding one release file per apply."
+    }
   }
 }
 

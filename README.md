@@ -19,6 +19,14 @@ Four instances run while deployed, two of them Windows.
 Add the next file in `config/releases/` (`002.json`) and apply. Add one file per
 apply. **Never edit or remove an applied file**: that deletes its version.
 
+## Redeploying
+After `terraform destroy`, version numbers start again at 1 in the order the
+versions are created. If there is more than one release file, move all but
+`001.json` out of `config/releases/`, apply, then put them back one per apply.
+
+The AMI is fixed when the launch templates are first created. Redeploy to move
+to a newer one.
+
 ## Live push
 ```powershell
 aws ssm send-command --document-name appconfig-poc-apply --targets "Key=tag:appconfig-enabled,Values=true" --parameters "version=2" --max-concurrency 25% --max-errors 1
