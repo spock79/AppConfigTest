@@ -1,0 +1,7 @@
+*.tfstate*
+*.tfplan
+tfplan
+*.tfvars
+.terraform/
+__pycache__/
+.superpowers/
