@@ -1,0 +1,25 @@
+#cloud-config
+write_files:
+  - path: /usr/local/bin/fetch-config.sh
+    permissions: "0755"
+    encoding: b64
+    content: ${fetch_script}
+  - path: /etc/poc-app/base.json
+    permissions: "0644"
+    encoding: b64
+    content: ${base_json}
+  - path: /etc/systemd/system/app.service
+    permissions: "0644"
+    encoding: b64
+    content: ${unit_file}
+runcmd:
+  - |
+    set -eu
+    cp /etc/poc-app/base.json /etc/poc-app/config.json
+    mkdir -p /opt/poc-app
+    aws s3 cp "s3://${bucket}/${server_key}" /opt/poc-app/server.py --region ${region}
+    useradd --system --no-create-home pocapp
+    # A failed fetch stops here, so the app never starts.
+    /usr/local/bin/fetch-config.sh
+    systemctl daemon-reload
+    systemctl enable --now app

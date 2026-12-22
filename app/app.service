@@ -1,0 +1,14 @@
+[Unit]
+Description=AppConfig PoC test app
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=pocapp
+Environment=POC_APP_DIR=/etc/poc-app
+ExecStart=/usr/bin/python3 /opt/poc-app/server.py
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

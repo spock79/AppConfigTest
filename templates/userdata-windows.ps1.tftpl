@@ -1,0 +1,36 @@
+<powershell>
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+$data = 'C:\ProgramData\PocApp'
+$bin = 'C:\Program Files\PocApp'
+New-Item -ItemType Directory -Force $data, $bin, 'C:\ProgramData\AppConfig' | Out-Null
+
+function Write-Base64($path, $value) { [IO.File]::WriteAllBytes($path, [Convert]::FromBase64String($value)) }
+Write-Base64 'C:\ProgramData\AppConfig\Fetch-Config.ps1' '${fetch_script}'
+Write-Base64 "$data\base.json" '${base_json}'
+Write-Base64 "$bin\app.xml" '${service_xml}'
+Copy-Item "$data\base.json" "$data\config.json" -Force
+
+$installer = "$env:TEMP\python-installer.exe"
+Invoke-WebRequest -UseBasicParsing -Uri '${python_url}' -OutFile $installer
+if ((Get-AuthenticodeSignature $installer).Status -ne 'Valid') { throw 'Python installer signature is not valid' }
+$p = Start-Process $installer -ArgumentList '/quiet', 'InstallAllUsers=1', 'TargetDir=C:\Python312', 'Include_test=0' -Wait -PassThru
+if ($p.ExitCode -ne 0) { throw "Python install failed with $($p.ExitCode)" }
+
+Read-S3Object -BucketName '${bucket}' -Key '${server_key}' -File "$bin\server.py" -Region '${region}' | Out-Null
+
+Invoke-WebRequest -UseBasicParsing -Uri '${winsw_url}' -OutFile "$bin\app.exe"
+if ((Get-FileHash "$bin\app.exe" -Algorithm SHA256).Hash -ne '${winsw_sha256}') { throw 'WinSW checksum mismatch' }
+& "$bin\app.exe" install
+if ($LASTEXITCODE -ne 0) { throw 'service install failed' }
+New-NetFirewallRule -DisplayName 'poc-app' -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow | Out-Null
+
+# A failed fetch stops here, so the app never starts.
+powershell -NoProfile -ExecutionPolicy Bypass -File 'C:\ProgramData\AppConfig\Fetch-Config.ps1'
+if ($LASTEXITCODE -ne 0) { throw "fetch failed with $LASTEXITCODE" }
+
+Set-Service app -StartupType Automatic
+Start-Service app
+</powershell>

@@ -50,3 +50,9 @@ variable "releases_dir" {
   description = "Folder of release files (tests override it)"
   default     = "config/releases"
 }
+
+variable "winsw_sha256" {
+  type        = string
+  description = "SHA-256 of the WinSW v2.12.0 x64 release"
+  default     = "05b82d46ad331cc16bdc00de5c6332c1ef818df8ceefcd49c726553209b3a0da"
+}

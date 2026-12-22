@@ -1,0 +1,11 @@
+<service>
+  <id>app</id>
+  <name>app</name>
+  <description>AppConfig PoC test app</description>
+  <executable>C:\Python312\python.exe</executable>
+  <arguments>"C:\Program Files\PocApp\server.py"</arguments>
+  <env name="POC_APP_DIR" value="C:\ProgramData\PocApp"/>
+  <startmode>Manual</startmode>
+  <onfailure action="restart" delay="10 sec"/>
+  <log mode="roll"/>
+</service>
