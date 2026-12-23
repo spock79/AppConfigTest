@@ -2,10 +2,26 @@ data "aws_vpc" "default" {
   default = true
 }
 
+data "aws_ec2_instance_type_offerings" "app" {
+  for_each      = local.instance_types
+  location_type = "availability-zone"
+
+  filter {
+    name   = "instance-type"
+    values = [each.value]
+  }
+}
+
 data "aws_subnets" "default" {
   filter {
     name   = "vpc-id"
     values = [data.aws_vpc.default.id]
+  }
+
+  # Not every zone offers every instance type (us-east-1e has no t3).
+  filter {
+    name   = "availability-zone"
+    values = setintersection([for o in data.aws_ec2_instance_type_offerings.app : o.locations]...)
   }
 }
 

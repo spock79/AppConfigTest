@@ -2,7 +2,7 @@ AppConfig POC
 
 
 Step 0: Scope
-• Two test apps, one on Amazon Linux 2023 and one on Windows Server 2022. Each is a minimal service that reads the config file, shows its values on an HTTP endpoint, and re-reads it on SIGHUP (Linux) or restart (Windows).
+• Create Two test apps, one that will run on Amazon Linux 2023 and the other that will run on Windows Server 2022. Each should a minimal service that reads contents of a config file from a fixed path, shows its values on an HTTP endpoint, and re-reads it on SIGHUP (Linux) or restart (Windows).
 • The app is installed but not set to start on boot. User data starts it, which avoids a race.
 • A config folder in the repo with base.json and env-poc.json. Running terraform apply stands in for the Git pipeline.
 • The script takes a mode=pinned|latest flag, so you can test both meanings of the version number.
